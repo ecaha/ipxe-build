@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  pxedust:
+    image: ghcr.io/${STACK_IMAGE_NAMESPACE:-example}/pxedust:${STACK_IMAGE_TAG:-latest}
+    environment:
+      - LOG_LEVEL=info
+    networks:
+      - internal
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 256M
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/?name=example.com"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  nginx:
+    image: ghcr.io/${STACK_IMAGE_NAMESPACE:-example}/pxedust-nginx:${STACK_IMAGE_TAG:-latest}
+    ports:
+      - "${APP_PORT:-8080}:80"
+    depends_on:
+      - pxedust
+    networks:
+      - internal
+      - frontend
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+networks:
+  internal:
+  frontend:

@@ -1,0 +1,84 @@
+name: iPXE Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      ipxe_ref:
+        description: Git ref (branch, tag, commit) to build
+        default: master
+        required: false
+      boot_server:
+        description: Boot server hostname
+        default: boot.example.com
+        required: false
+      boot_port:
+        description: Boot server port
+        default: '80'
+        required: false
+      reproducible:
+        description: Enable reproducible timestamping (1/0)
+        default: '1'
+        required: false
+
+jobs:
+  build-ipxe:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    env:
+      IPXE_REF: ${{ inputs.ipxe_ref || 'master' }}
+      BOOT_SERVER: ${{ inputs.boot_server || 'boot.example.com' }}
+      BOOT_PORT: ${{ inputs.boot_port || '80' }}
+      REPRODUCIBLE: ${{ inputs.reproducible || '1' }}
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Determine short SHA
+        id: meta
+        run: echo "short_sha=$(git rev-parse --short=12 HEAD)" >> $GITHUB_OUTPUT
+
+      - name: Build iPXE image
+        run: docker build -t ipxe-builder .
+
+      - name: Run iPXE build
+        run: |
+          mkdir -p out
+          docker run --rm \
+            -e IPXE_REPO_URL=https://github.com/ipxe/ipxe.git \
+            -e IPXE_REF=${IPXE_REF} \
+            -e BOOT_SERVER=${BOOT_SERVER} \
+            -e BOOT_PORT=${BOOT_PORT} \
+            -e REPRODUCIBLE=${REPRODUCIBLE} \
+            -v $PWD/config:/build/config:ro \
+            -v $PWD/out:/out \
+            ipxe-builder
+
+      - name: Validate outputs & checksums
+        run: |
+          ls -l out
+          test -f out/ipxe.efi || { echo 'Missing ipxe.efi'; exit 1; }
+          test -f out/ipxe.pxe || { echo 'Missing ipxe.pxe'; exit 1; }
+          test -f out/build-info.txt || { echo 'Missing build-info.txt'; exit 1; }
+          cat out/build-info.txt
+          grep -q "ipxe_build_ref=${IPXE_REF}" out/build-info.txt || { echo 'Ref mismatch'; exit 1; }
+          sha256sum --check --ignore-missing out/SHA256SUMS || true
+
+      - name: Upload artifacts (raw)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ipxe-binaries-${{ env.IPXE_REF }}-${{ steps.meta.outputs.short_sha }}
+          path: out/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Summary
+        run: |
+          echo "Built ref: ${IPXE_REF}" >> $GITHUB_STEP_SUMMARY
+          echo "Boot server: ${BOOT_SERVER}:${BOOT_PORT}" >> $GITHUB_STEP_SUMMARY
+          echo "Reproducible: ${REPRODUCIBLE}" >> $GITHUB_STEP_SUMMARY
+          echo "Artifacts name: ipxe-binaries-${IPXE_REF}-${{ steps.meta.outputs.short_sha }}" >> $GITHUB_STEP_SUMMARY
