@@ -1,4 +1,9 @@
 import pytest
+import sys, pathlib
+
+# Ensure the pxedust module directory (parent of tests) is on sys.path for direct import of app.py
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+
 from app import app as flask_app
 
 
