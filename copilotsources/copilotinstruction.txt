@@ -1,0 +1,15 @@
+We need to produce custom build of IPXE. We produce two targets - UEFI and for legacy bios.
+1. 
+2. download source from git repository to the container
+3. add custom configuration - config\defaults.ipxe
+4. build two targets - for UEFI and for legacy bios, for both use parameter EMBED=defaults.ipxe with right path
+5. copy out produced files from the 
+
+In pxedust folder, create python falsk simple application, the application will run on ubuntu
+1. It gets dns name as the parameter
+2. gets TXT records from the dns server
+3. returns TXT records as the plain text in a form "Key: <key from TXT>, Value: <value from TXT record>
+4. the app will be running under gunicorn and nginx as the proxy, add appropriate section of configuration files
+
+Powershell coding instructions
+- for variables in string use following notation "${variable}other_characters"

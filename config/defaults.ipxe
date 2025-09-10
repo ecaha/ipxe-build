@@ -1,0 +1,34 @@
+#!ipxe
+
+ifconf --configurator dhcp net0 && goto ipv4boot || goto ipv6boot
+
+
+:ipv4boot
+ echo ========================================================
+ echo UUID: ${uuid}
+ echo Manufacturer: ${manufacturer}
+ echo Product name: ${product}
+ echo Hostname: ${hostname}
+ echo Asset tag: ${asset}
+ echo
+ echo MAC address: ${net0/mac}
+ echo IP address: ${net0/ip}
+ echo IPv6 address: ${net0.ndp.0/ip6:ipv6}
+ echo Netmask: ${net0/netmask}
+ echo
+ echo Gateway: ${gateway}
+ echo DNS: ${dns}
+ echo IPv6 DNS: ${dns6}
+ echo Domain: ${domain}
+ echo ========================================================
+ chain --replace --autofree http://boot.example.com/mac/${mac:hexhyp}/ipxe ||
+ chain --replace --autofree http://boot.example.com/pxedust || goto notfound
+
+:notfound
+  echo
+  echo No netboot configuration was found for this machine. Please go to
+  echo http://boot-master.example.com/mac/${mac:hexraw} to configure it if
+  echo needed.
+  echo
+  echo Skipping to the next boot device according to the BIOS Boot Order.
+  exit
