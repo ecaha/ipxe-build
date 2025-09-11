@@ -65,8 +65,16 @@ jobs:
           echo "Resolved BOOT_PORT=${BOOT_PORT}"
           echo "Resolved REPRODUCIBLE=${REPRODUCIBLE}"
           echo "--- build-info.txt ---" && cat out/build-info.txt || true
-          echo "--- resulting defaults in image (captured from output dir if present) ---"
-          grep -E "http://" -n config/defaults.ipxe || true
+          echo "--- embedded-defaults.ipxe (exported from container) ---"
+          if [ -f out/embedded-defaults.ipxe ]; then
+            nl -ba out/embedded-defaults.ipxe | sed -n '1,120p'
+            echo "--- occurrences ---"
+            echo -n "boot.example.com: "; grep -o 'boot.example.com' out/embedded-defaults.ipxe | wc -l || true
+            echo -n "boot-master.example.com: "; grep -o 'boot-master.example.com' out/embedded-defaults.ipxe | wc -l || true
+            echo -n "${BOOT_SERVER}: "; grep -o "${BOOT_SERVER}" out/embedded-defaults.ipxe | wc -l || true
+          else
+            echo "out/embedded-defaults.ipxe not found"
+          fi
 
       - name: Validate outputs & checksums
         run: |

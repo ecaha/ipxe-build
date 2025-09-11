@@ -65,6 +65,11 @@ cp -v bin/ipxe.pxe "$OUT_DIR/${BIOS_NAME}"
 cp -v bin-x86_64-efi/ipxe.efi "$OUT_DIR/ipxe.efi"
 cp -v bin/ipxe.pxe "$OUT_DIR/ipxe.pxe"
 
+# Export the embedded defaults for debugging/verification
+if [ -f config/defaults.ipxe ]; then
+  cp -v config/defaults.ipxe "$OUT_DIR/embedded-defaults.ipxe" || true
+fi
+
 (
   echo "ipxe_build_ref=${IPXE_REF}"
   echo "ipxe_commit=${IPXE_COMMIT}"
