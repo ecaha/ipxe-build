@@ -22,6 +22,7 @@ ifconf --configurator dhcp net0 && goto ipv4boot || goto ipv6boot
  echo Domain: ${domain}
  echo ========================================================
  chain --replace --autofree http://boot.example.com/mac/${mac:hexhyp}/ipxe ||
+ chain --replace --autofree http://boot.example.com/assettag/${asset}/ipxe ||
  chain --replace --autofree http://boot.example.com/pxedust || goto notfound
 
 :notfound
