@@ -7,8 +7,8 @@ IPXE_REF=${IPXE_REF:-"master"}
 CUSTOM_DEFAULTS=${CUSTOM_DEFAULTS:-"/build/config/defaults.ipxe"}
 OUT_DIR=${OUT_DIR:-"/out"}
 # Boot server variables (host and port) for rewriting URLs inside defaults.ipxe
-BOOT_SERVER=${BOOT_SERVER:-"boot.example.com"}
-BOOT_PORT=${BOOT_PORT:-"80"}
+BOOT_SERVER=${BOOT_SERVER:-"192.168.100.1"}
+BOOT_PORT=${BOOT_PORT:-"8088"}
 REPRODUCIBLE=${REPRODUCIBLE:-"1"}
 
 echo "Cloning iPXE from ${IPXE_REPO_URL} (${IPXE_REF}) ..."

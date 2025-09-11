@@ -30,5 +30,6 @@ ifconf --configurator dhcp net0 && goto ipv4boot || goto ipv6boot
   echo http://boot-master.example.com/mac/${mac:hexraw} to configure it if
   echo needed.
   echo
+  prompt Press any key to continue --timeout 10000
   echo Skipping to the next boot device according to the BIOS Boot Order.
   exit
