@@ -26,13 +26,16 @@ cd /src/ipxe/src
 if [ -f "$CUSTOM_DEFAULTS" ]; then
   echo "Applying custom defaults from $CUSTOM_DEFAULTS"
   mkdir -p config
-  # Rewrite http://boot.example.com occurrences to the provided server:port (omit :port if 80)
+  # Rewrite boot host occurrences to the provided server:port (omit :port if 80)
   if [ -n "${BOOT_SERVER}" ]; then
     PORT_FRAGMENT=""
     if [ "${BOOT_PORT}" != "80" ] && [ -n "${BOOT_PORT}" ]; then
       PORT_FRAGMENT=":${BOOT_PORT}"
     fi
-    sed "s|http://boot.example.com|http://${BOOT_SERVER}${PORT_FRAGMENT}|g" "$CUSTOM_DEFAULTS" > config/defaults.ipxe
+    sed \
+      -e "s|http://boot.example.com|http://${BOOT_SERVER}${PORT_FRAGMENT}|g" \
+      -e "s|http://boot-master.example.com|http://${BOOT_SERVER}${PORT_FRAGMENT}|g" \
+      "$CUSTOM_DEFAULTS" > config/defaults.ipxe
   else
     cp "$CUSTOM_DEFAULTS" config/defaults.ipxe
   fi

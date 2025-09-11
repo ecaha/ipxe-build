@@ -58,6 +58,16 @@ jobs:
             -v $PWD/out:/out \
             ipxe-builder
 
+      - name: Debug env and rewritten defaults.ipxe
+        run: |
+          echo "Resolved IPXE_REF=${IPXE_REF}"
+          echo "Resolved BOOT_SERVER=${BOOT_SERVER}"
+          echo "Resolved BOOT_PORT=${BOOT_PORT}"
+          echo "Resolved REPRODUCIBLE=${REPRODUCIBLE}"
+          echo "--- build-info.txt ---" && cat out/build-info.txt || true
+          echo "--- resulting defaults in image (captured from output dir if present) ---"
+          grep -E "http://" -n config/defaults.ipxe || true
+
       - name: Validate outputs & checksums
         run: |
           ls -l out
