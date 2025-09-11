@@ -27,7 +27,7 @@ jobs:
   build-ipxe:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       actions: read
     env:
       IPXE_REF: ${{ inputs.ipxe_ref || 'master' }}
@@ -76,9 +76,26 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Publish GitHub Release (latest download URLs)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: iPXE build ${{ env.IPXE_REF }} (${{ steps.meta.outputs.short_sha }})
+          tag_name: ipxe-${{ steps.meta.outputs.short_sha }}
+          draft: false
+          prerelease: false
+          files: |
+            out/ipxe.efi
+            out/ipxe.pxe
+            out/SHA256SUMS
+
       - name: Summary
         run: |
           echo "Built ref: ${IPXE_REF}" >> $GITHUB_STEP_SUMMARY
           echo "Boot server: ${BOOT_SERVER}:${BOOT_PORT}" >> $GITHUB_STEP_SUMMARY
           echo "Reproducible: ${REPRODUCIBLE}" >> $GITHUB_STEP_SUMMARY
           echo "Artifacts name: ipxe-binaries-${IPXE_REF}-${{ steps.meta.outputs.short_sha }}" >> $GITHUB_STEP_SUMMARY
+          echo "Stable URLs (latest release):" >> $GITHUB_STEP_SUMMARY
+          echo "- https://github.com/${{ github.repository }}/releases/latest/download/ipxe.efi" >> $GITHUB_STEP_SUMMARY
+          echo "- https://github.com/${{ github.repository }}/releases/latest/download/ipxe.pxe" >> $GITHUB_STEP_SUMMARY
+          echo "- https://github.com/${{ github.repository }}/releases/latest/download/SHA256SUMS" >> $GITHUB_STEP_SUMMARY
